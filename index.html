@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Калькулятор концерта</title>
 <meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#EEEDEA">
 <meta name="apple-mobile-web-app-title" content="Калькулятор">
 <meta name="mobile-web-app-capable" content="yes">
@@ -428,6 +429,11 @@
 const API_URL = "https://script.google.com/macros/s/AKfycbwiIKyrzrE90wGlI4Vbzr0XGw7_YIjZ60g19D1dFqBEvsEDkxAjGeKQy_VRkVEhN_9spA/exec";
 const LS = 'calc_key';
 const $ = id => document.getElementById(id);
+// Всё, что пришло из таблицы или от скрипта, перед вставкой в HTML экранируется (аудит 17.09.2026, п. 3): контрагент приходит из заявки постороннего.
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => /^https:\/\/docs\.google\.com\//.test(String(u || '')) ? String(u) : '#';
+// Сегодня по местному времени: toISOString() даёт дату по UTC, с 00:00 до 05:00 по Челябинску подставлялась вчерашняя.
+const todayLocal = () => { const d = new Date(), z = x => String(x).padStart(2, '0'); return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()); };
 const r2 = x => Math.round((x + Number.EPSILON) * 100) / 100;
 const fmt = x => (Math.round(x * 100) / 100).toLocaleString('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₽';
 const fmt0 = x => Math.round(x).toLocaleString('ru-RU') + ' ₽';
@@ -465,7 +471,7 @@ function setupCityAC() {
     const inside = CITY_POOL.filter(c => !norm(c).startsWith(q) && norm(c).includes(q));
     items = [...starts, ...inside].slice(0, 8);
     if (!items.length || (items.length === 1 && norm(items[0]) === q)) { hide(); return; }
-    list.innerHTML = items.map((c, i) => { const p = norm(c).indexOf(q); const hl = p >= 0 ? c.slice(0, p) + '<b>' + c.slice(p, p + q.length) + '</b>' + c.slice(p + q.length) : c; return `<div data-i="${i}" class="${i === idx ? 'on' : ''}">${hl}</div>`; }).join('');
+    list.innerHTML = items.map((c, i) => { const p = norm(c).indexOf(q); const hl = p >= 0 ? esc(c.slice(0, p)) + '<b>' + esc(c.slice(p, p + q.length)) + '</b>' + esc(c.slice(p + q.length)) : esc(c); return `<div data-i="${i}" class="${i === idx ? 'on' : ''}">${hl}</div>`; }).join('');
     list.hidden = false;
   };
   const pick = i => { if (i < 0 || i >= items.length) return; inp.value = items[i]; hide(); inp.dispatchEvent(new Event('input')); };
@@ -646,7 +652,7 @@ function resetAll(keepDate) {
   $('gost').value = '0'; $('gost').classList.remove('bad');
   $('extra').value = '0'; $('extra').classList.remove('bad'); $('sold').value = ''; $('sold').classList.remove('bad');
   $('bryl').value = '100 000'; $('bryl').classList.remove('bad'); $('mikr').value = '60 000'; $('mikr').classList.remove('bad');
-  if (!keepDate) $('date').value = new Date().toISOString().slice(0, 10);
+  if (!keepDate) $('date').value = todayLocal();
   $('date').classList.remove('bad');
   document.querySelector('input[name=type][value="Концерт"]').checked = true;
   Object.assign(rates, { petr: 0.10, adm: 0.07 });
@@ -664,18 +670,20 @@ async function api(method, payload) {
   const txt = await res.text();
   try { return JSON.parse(txt); } catch (e) { throw new Error('таблица ответила не по-русски: ' + txt.slice(0, 80)); }
 }
-let lastSaved = null;
+let lastSaved = null, SHEET_NAME = '';
 function fillRefs(refs) {
-  CITY_POOL = [...new Set([...refs.cities, ...CITY_POOL])];
-  $('sheet-link').href = refs.sheetUrl;
+  CITY_POOL = [...new Set([...(refs.cities || []).map(c => String(c)), ...CITY_POOL])];
+  $('sheet-link').href = safeUrl(refs.sheetUrl);
+  if (refs.sheet) SHEET_NAME = String(refs.sheet);
+  refs.recent = refs.recent || [];
   const isNew = r => lastSaved && r.date === lastSaved.date && r.city === lastSaved.city && Math.abs(r.sum - lastSaved.sum) < 0.01;
-  $('recent').innerHTML = refs.recent.length ? refs.recent.map(r => `<tr class="${isNew(r) ? 'new' : ''}"><td>${r.date}${isNew(r) ? '<span class="badge">новая</span>' : ''}</td><td>${r.city}</td><td>${r.cp}</td><td class="r"><b>${fmt0(r.sum)}</b></td><td>${r.type ? `<span class="t" style="background:${TYPE_BG[r.type] || 'var(--line)'};color:#0b0b0d">${r.type}</span>` : ''}</td></tr>`).join('') : '<tr><td colspan="5" class="hint">пусто</td></tr>';
+  $('recent').innerHTML = refs.recent.length ? refs.recent.map(r => `<tr class="${isNew(r) ? 'new' : ''}"><td>${esc(r.date)}${isNew(r) ? '<span class="badge">новая</span>' : ''}</td><td>${esc(r.city)}</td><td>${esc(r.cp)}</td><td class="r"><b>${fmt0(Number(r.sum) || 0)}</b></td><td>${r.type ? `<span class="t" style="background:${TYPE_BG[r.type] || 'var(--line)'};color:#0b0b0d">${esc(r.type)}</span>` : ''}</td></tr>`).join('') : '<tr><td colspan="5" class="hint">пусто</td></tr>';
 }
 function stamp(cls, text) { const s = $('stamp'); s.hidden = false; s.className = 'stamp ' + cls; $('stamp-t').textContent = text; }
 async function boot() {
   if (!KEY) { showGate(''); return; }
   $('gate').hidden = true; $('app').hidden = false; $('recent-card').hidden = false; setManifest(); applyGroup();
-  if (!$('date').value) $('date').value = new Date().toISOString().slice(0, 10);
+  if (!$('date').value) $('date').value = todayLocal();
   render();
   if (!API_URL || API_URL.indexOf('http') !== 0) { stamp('bad', 'таблица не подключена'); return; }
   loadRefs();
@@ -703,8 +711,11 @@ async function loadRefs(attempt) {
 function rowData() {
   const c = cur;
   const city = $('city').value.trim();
-  if (c.tgk) return { date: $('date').value, city, cp: 'по заявке', sum: c.sum, averin: c.trAverin, vibe: c.trVibe, mikr: c.trMikr, adm: c.E19, petr: c.E18, type: 'Концерт' };
-  return { date: $('date').value, city, cp: 'по заявке', sum: c.sum, bryl: c.E15, mgr: c.E16, petr: c.E18, adm: c.E19, extra: 0, type: curType() };
+  // Вместе с долями уходят исходные цифры (цена на руки, Брылин или Микрюков на руки, доп. расходы, цена по договору): скрипт пересчитывает
+  // доли АК-47 сам по регламенту 02 и присланным не доверяет (аудит 17.09.2026, п. 5).
+  const src = { p: c.P, x: c.C17, sold: c.C10 };
+  if (c.tgk) return Object.assign({ date: $('date').value, city, cp: 'по заявке', sum: c.sum, averin: c.trAverin, vibe: c.trVibe, mikr: c.trMikr, adm: c.E19, petr: c.E18, type: 'Концерт', mikrHand: c.mikr }, src);
+  return Object.assign({ date: $('date').value, city, cp: 'по заявке', sum: c.sum, bryl: c.E15, mgr: c.E16, petr: c.E18, adm: c.E19, extra: 0, type: curType(), brylHand: c.C15 }, src);
 }
 $('app').addEventListener('submit', e => {
   e.preventDefault();
@@ -713,7 +724,7 @@ $('app').addEventListener('submit', e => {
   $('cf-body').innerHTML = [
     ['Дата', row.date.split('-').reverse().join('.')], ['Тип', row.type], ['Город', row.city],
     ['Цена концерта', fmt(cur.P)], ['Сумма в таблицу', fmt(row.sum)], ...(cur.tgk ? [['Аверин', fmt(cur.trAverin)], ['Вибе', fmt(cur.trVibe)], ['Остаток', fmt(cur.obor)]] : [['Гостюхин', fmt(cur.C14)], ['Оборотка', fmt(cur.obor)]])
-  ].map(([k, v]) => `<div class="kv"><span>${k}</span><b>${v}</b></div>`).join('');
+  ].map(([k, v]) => `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
   $('veil').hidden = false;
 });
 $('cf-no').onclick = () => { $('veil').hidden = true; };
@@ -726,13 +737,14 @@ $('cf-yes').onclick = async () => {
     const d = await api('POST', { k: KEY, g: GROUP, row });
     if (!d.ok) throw new Error(d.error || 'не записалось');
     $('veil').hidden = true;
-    $('done-msg').textContent = `Строка ${d.rowNumber} в листе «${cur.tgk ? 'Концерты/корпоративы» (ИП Петрушенко)' : 'Концерты_корпоративы 2026»'}: ${row.date.split('-').reverse().join('.')}, ${row.city}, ${row.type}` + (typeof d.check === 'number' ? `. Проверка листа: ${d.check}.` : '.');
-    $('done-open').href = d.url;
+    const sheetName = d.sheet ? `«${d.sheet}»` : (cur.tgk ? '«Концерты/корпоративы»' : `«Концерты_корпоративы ${row.date.slice(0, 4)}»`);
+    $('done-msg').textContent = `Строка ${d.rowNumber} в листе ${sheetName}${cur.tgk ? ' (ИП Петрушенко)' : ''}: ${row.date.split('-').reverse().join('.')}, ${row.city}, ${row.type}` + (typeof d.check === 'number' ? `. Проверка листа: ${d.check}.` : '.') + (Array.isArray(d.warnings) && d.warnings.length ? ' Внимание: ' + d.warnings.join(' ') : '');
+    $('done-open').href = safeUrl(d.url);
     lastSaved = { date: row.date.split('-').reverse().join('.'), city: row.city, sum: row.sum };
     $('done-rows').innerHTML = [
       ['Приход в таблицу', fmt(row.sum), true], ['НДС 5 %', fmt(d.nds)], ['УСН 6 %', fmt(d.usn)],
       ...(cur.tgk ? [['ИП Аверин', fmt(row.averin)], ['ИП Вибе', fmt(row.vibe)], ['Микрюков', fmt(row.mikr)], ['Админ', fmt(row.adm)], ['Петрушенко', fmt(row.petr)], ['Остаток', fmt(d.rest)]] : [['Гостюхин (доля + оборотка)', fmt(d.gost)], ...(cur.ad ? [] : [['ИП Брылин', fmt(row.bryl)]]), ['Петрушенко', fmt(row.petr)], ['Админ', fmt(row.adm)]])
-    ].map(([k, v, t]) => `<div class="kv${t ? ' total' : ''}"><span>${k}</span><b>${v}</b></div>`).join('');
+    ].map(([k, v, t]) => `<div class="kv${t ? ' total' : ''}"><span>${esc(k)}</span><b>${esc(v)}</b></div>`).join('');
     $('app').hidden = true; $('done').hidden = false;
     window.scrollTo({ top: 0, behavior: 'smooth' });
     try { const r = await api('GET'); if (r.ok) fillRefs(r.refs); } catch (e) {}
