@@ -329,18 +329,18 @@
 
     <section class="card">
       <h2><span class="n">2</span>Цена и доли<span class="tip">0 = нет</span></h2>
-      <label class="f"><span class="req">Цена концерта, общая</span><span class="money"><input type="text" id="price" inputmode="decimal" placeholder="0" data-req="Цена концерта" data-money></span><small class="note not-tgk">сумма на руки всем: из неё Петрушенко 10 %, Брылин, остальное Гостюхину</small><small class="note tgk-only">сумма на руки всем: из неё Петрушенко 10 %, Микрюков, остальное поровну Вибе и Аверину</small></label>
+      <label class="f"><span class="req">Цена концерта, общая</span><span class="money"><input type="text" id="price" inputmode="decimal" placeholder="0" data-req="Цена концерта" data-money></span><small class="note not-tgk" id="n-price">сумма на руки всем: из неё Петрушенко 10 %, Брылин, остальное Гостюхину</small><small class="note tgk-only">сумма на руки всем: из неё Петрушенко 10 %, Микрюков, остальное поровну Вибе и Аверину</small></label>
       <div class="row" id="row-hands">
         <label class="f tgk-only"><span class="req">Микрюков</span><span class="money"><input type="text" id="mikr" inputmode="decimal" value="60 000" data-req="Микрюков" data-money></span><small class="note">диджей · обычно 60 000, можно поправить</small></label>
         <label class="f not-ad not-tgk"><span class="req">Брылин</span><span class="money"><input type="text" id="bryl" inputmode="decimal" value="100 000" data-req="Брылин" data-money></span><small class="note">Макс АК · обычно 100 000, можно поправить · к перечислению ÷ 0,93</small></label>
-        <label class="f"><span>Петрушенко</span><span class="money"><input type="text" id="petr" readonly tabindex="-1" value="0"></span><small class="note not-tgk">считается сам: 10 % от цены, к перечислению + его УСН и НДС</small><small class="note tgk-only">считается сам: 10 % от цены концерта</small></label>
+        <label class="f"><span>Петрушенко</span><span class="money"><input type="text" id="petr" readonly tabindex="-1" value="0"></span><small class="note not-tgk" id="n-petr">считается сам: 10 % от цены, к перечислению + его УСН и НДС</small><small class="note tgk-only">считается сам: 10 % от цены концерта</small></label>
       </div>
       <div class="row tgk-only">
         <label class="f"><span>Вибе</span><span class="money"><input type="text" id="vibe" readonly tabindex="-1" value="0"></span><small class="note">считается сам: половина остатка</small></label>
         <label class="f"><span>Аверин</span><span class="money"><input type="text" id="averin" readonly tabindex="-1" value="0"></span><small class="note">считается сам: половина остатка</small></label>
       </div>
       <div class="row">
-        <label class="f not-tgk"><span>Гостюхин</span><span class="money"><input type="text" id="gost" readonly tabindex="-1" value="0"></span><small class="note">считается сам: цена минус Петрушенко и Брылин</small></label>
+        <label class="f not-tgk"><span>Гостюхин</span><span class="money"><input type="text" id="gost" readonly tabindex="-1" value="0"></span><small class="note" id="n-gost">считается сам: цена минус Петрушенко и Брылин</small></label>
         <label class="f"><span class="req">Доп. расходы</span><span class="money"><input type="text" id="extra" inputmode="decimal" value="0" data-req="Доп. расходы" data-money></span><small class="note">по безналу, 0 = нет · войдут в цену и лягут в остаток</small></label>
       </div>
       <p class="hint tgk-only" style="margin:4px 0 0">ТГК: Вибе, Аверину, Микрюкову и админу перечисляем ÷ 0,93, чтобы на руки осталось ровно столько. Петрушенко без надбавки.</p>
@@ -353,7 +353,7 @@
         <div><div class="lbl">Цена для договора</div><div class="val" id="p-contract">—</div><div class="hint" style="margin:8px 0 0" id="p-note">вверх до 1 000</div></div>
         <div class="side">все выплаты по концерту<b id="p-payouts">—</b></div>
       </div>
-      <label class="f"><span>Цена по договору, если хочешь круглее</span><span class="money"><input type="text" id="sold" inputmode="decimal" value="" placeholder="как расчётная" data-money></span><small class="note">Расчётная цена <b id="p-min">—</b>. Можно поставить больше, например круглую сумму: разница целиком уйдёт в остаток, доли не изменятся. Меньше расчётной нельзя.</small></label>
+      <label class="f"><span>Цена по договору, если хочешь круглее</span><span class="money"><input type="text" id="sold" inputmode="decimal" value="" placeholder="как расчётная" data-money></span><small class="note">Расчётная цена <b id="p-min">—</b>. Можно поставить больше, например круглую сумму: <span id="n-sold">разница целиком уйдёт в остаток, доли не изменятся</span>. Меньше расчётной нельзя.</small></label>
       <div class="kv"><span>Цена без НДС <small class="hint" style="margin:0">от цены в таблицу</small></span><b id="p-net">—</b></div>
       <div class="kv sub"><span>в ней УСН 6 %</span><b id="p-usn">—</b></div>
       <div class="kv"><span>НДС 5 %</span><b id="p-nds">—</b></div>
@@ -368,7 +368,7 @@
       <div class="kv tgk-only"><span><i class="sw" style="background:#5598e7"></i>ИП Аверин <small class="hint" style="margin:0">на руки ÷ 0,93</small></span><b id="r-averin">—</b></div>
       <div class="kv tgk-only"><span><i class="sw" style="background:#eb6834"></i>ИП Вибе <small class="hint" style="margin:0">на руки ÷ 0,93</small></span><b id="r-vibe">—</b></div>
       <div class="kv tgk-only"><span><i class="sw" style="background:#c9a86a"></i>Микрюков <small class="hint" style="margin:0">на руки ÷ 0,93</small></span><b id="r-mikr">—</b></div>
-      <div class="kv"><span><i class="sw" style="background:#3ddc84"></i>Петрушенко<small class="hint not-tgk" style="margin:0;display:inline!important">&nbsp;на руки + УСН и НДС</small></span><b id="r-petr">—</b></div>
+      <div class="kv"><span><i class="sw" style="background:#3ddc84"></i>Петрушенко<small class="hint not-tgk" id="n-rpetr" style="margin:0;display:inline!important">&nbsp;на руки + УСН и НДС</small></span><b id="r-petr">—</b></div>
       <div class="kv"><span><i class="sw" style="background:#ffd60a"></i>Админ (Мельников)<small class="hint" style="margin:0;display:inline!important">&nbsp;на руки ÷ 0,93</small></span><b id="r-adm">—</b></div>
       <div class="kv obor"><span><i class="sw" style="background:#3ddc84"></i><span id="r-obor-l">Оборотка</span> <small class="hint" style="margin:0">доп. расходы, хвост округления, надбавка</small></span><b id="r-obor">—</b></div>
       <p class="hint not-tgk" style="margin:12px 0 0">В таблице колонка «Гостюхин» = доля + оборотка: <b id="r-gost" style="color:var(--text)">—</b>.</p>
@@ -380,7 +380,7 @@
             <thead><tr><th>Участник</th><th class="r">Сумма</th><th class="r">Ставка</th></tr></thead>
             <tbody id="parts"></tbody>
           </table></div>
-          <p class="hint" style="margin:12px 0 0"><span class="not-tgk">Общая цена концерта делится: Петрушенко 10 %, Брылин (обычно 100 000), остальное Гостюхину. К перечислению: Петрушенко + его УСН 6 % и НДС 5 % (× 1,05 ÷ 0,94), Брылин и админ ÷ 0,93. Сверху админ 7 % от цены и доп. расходы, затем УСН 6 % (÷ 0,94) и НДС 5 % (× 1,05), округление вверх до 1 000. Хвост округления и надбавка в «Цене по договору» уходят в оборотку.</span><span class="tgk-only" style="display:inline!important">Общая цена делится: Петрушенко 10 %, Микрюков (обычно 60 000), остальное поровну Вибе и Аверину. Сверху админ 7 % от цены и доп. расходы. Вибе, Аверину, Микрюкову и админу перечисляем ÷ 0,93. Затем УСН 6 % (÷ 0,94) и НДС 5 % (× 1,05), вверх до 1 000, хвост в остаток.</span> Проценты можно поправить в таблице выше. <span id="p-check"></span></p>
+          <p class="hint" style="margin:12px 0 0"><span class="not-tgk">Общая цена концерта делится: Петрушенко 10 %, Брылин (обычно 100 000), остальное Гостюхину. К перечислению: Петрушенко + его УСН 6 % и НДС 5 % (× 1,05 ÷ 0,94), Брылин и админ ÷ 0,93. Сверху админ 7 % от цены и доп. расходы, затем УСН 6 % (÷ 0,94) и НДС 5 % (× 1,05), округление вверх до 1 000. Хвост округления и надбавка в «Цене по договору» уходят в оборотку. Концерты 2027 года: Петрушенко получает 10 % от цены договора, его налоги уже внутри, разница из доли Гостюхина; цена договора от этого не меняется.</span><span class="tgk-only">Общая цена делится: Петрушенко 10 %, Микрюков (обычно 60 000), остальное поровну Вибе и Аверину. Сверху админ 7 % от цены и доп. расходы. Вибе, Аверину, Микрюкову и админу перечисляем ÷ 0,93. Затем УСН 6 % (÷ 0,94) и НДС 5 % (× 1,05), вверх до 1 000, хвост в остаток.</span> Проценты можно поправить в таблице выше. <span id="p-check"></span></p>
         </div>
       </details>
     </section>
@@ -444,7 +444,7 @@ const GS = 'calc_group';
 let GROUP = 'ak47'; try { GROUP = localStorage.getItem(GS) === 'tgk' ? 'tgk' : 'ak47'; } catch (e) {}
 const isTgk = () => GROUP === 'tgk';
 const GROUP_TXT = {
-  ak47: { logo: 'АК-47', kicker: 'ИП Гостюхин · для своих', sum: 'ИП Гостюхин, приход', obor: 'Оборотка', recent: 'Последние строки в таблице', foot: 'Как разносим приход: НДС = сумма × 5/105 → УСН = (сумма − НДС) × 6 % → Брылин ÷ 0,93, Петрушенко 10 % + его налоги, админ 7 % ÷ 0,93 → Гостюхин = остаток (доля + оборотка).' },
+  ak47: { logo: 'АК-47', kicker: 'ИП Гостюхин · для своих', sum: 'ИП Гостюхин, приход', obor: 'Оборотка', recent: 'Последние строки в таблице', foot: 'Как разносим приход: НДС = сумма × 5/105 → УСН = (сумма − НДС) × 6 % → Брылин ÷ 0,93, Петрушенко 10 % + его налоги (концерты 2027 года: 10 % от цены договора, налоги внутри), админ 7 % ÷ 0,93 → Гостюхин = остаток (доля + оборотка).' },
   tgk:  { logo: 'TGK', kicker: 'ИП Петрушенко · для своих', sum: 'ИП Петрушенко, приход', obor: 'Остаток', recent: 'Последние строки в таблице Петрушенко', foot: 'Как разносим приход: НДС = сумма × 5/105 → УСН = (сумма − НДС) × 6 % → Аверин, Вибе, Микрюков, админ (÷ 0,93), Петрушенко 10 % → остаток в оборотку.' }
 };
 function applyGroup() {
@@ -515,6 +515,7 @@ $('gate-key').addEventListener('keydown', e => { if (e.key === 'Enter') { e.prev
 const rates = { petr: 0.10, adm: 0.07 };   // Петрушенко и админ — проценты от общей цены концерта
 const COEF = 0.93;                          // ТГК: на руки → к перечислению (÷ 0,93)
 const USN = 0.06, NDS = 0.05, AD_ADM = 0.03;   // реклама: админ 3 % от прихода
+const PETR_CONTRACT_YEAR = '2027';             // концерты этого года: Петрушенко 10 % от цены договора, налоги внутри (02 шаг 1 п. 3, 22.12.2026)
 const isAd = () => curType() === 'Реклама';
 const curType = () => (document.querySelector('input[name=type]:checked') || {}).value || 'Концерт';
 function calc() {
@@ -523,9 +524,9 @@ function calc() {
   // Гостюхин = P − Петрушенко − Брылин. Админ 7 % от P сверху. Затем УСН 6 % (÷ 0,94) и НДС 5 % (× 1,05), вверх до 1 000.
   const ad = isAd();
   const P = parseNum($('price').value), B = ad ? 0 : parseNum($('bryl').value), X = parseNum($('extra').value), S = parseNum($('sold').value);
-  const petrHand = r2(rates.petr * P), I = r2(petrHand * (1 + NDS) / (1 - USN));   // Петрушенко: на руки → к перечислению + его УСН 6 % и НДС 5 %
+  let petrHand = r2(rates.petr * P), I = r2(petrHand * (1 + NDS) / (1 - USN));   // Петрушенко: на руки → к перечислению + его УСН 6 % и НДС 5 %
   const H = B === 0 ? 0 : r2(B / COEF);                                  // Брылин: на руки → к перечислению ÷ 0,93
-  const L = r2(P - petrHand - B);                                        // Гостюхин на руки
+  let L = r2(P - petrHand - B);                                          // Гостюхин на руки
   const admHand = r2((ad ? AD_ADM : rates.adm) * P), J = r2(admHand / COEF);   // админ сверху, ÷ 0,93
   const base = L + H + I + J + X;                                        // все перечисления (с надбавками) + доп. расходы — это должно остаться после налогов
   const noVat = base / (1 - USN);                                        // цена без НДС, внутри УСН 6 %
@@ -533,6 +534,11 @@ function calc() {
   const C27 = P > 0 ? Math.ceil(Draw / 1000) * 1000 : 0;                 // расчётная цена: вверх до 1 000
   const low = S > 0 && S < C27;
   const sum = S > C27 ? S : C27;                                         // что встанет в таблицу
+  const y27 = !ad && $('date').value.slice(0, 4) === PETR_CONTRACT_YEAR;
+  if (y27) {                                                             // цена договора уже посчитана; доля Петрушенко — от неё, разница из доли Гостюхина
+    const I27 = r2(rates.petr * sum);
+    L = r2(L - (I27 - I)); I = I27; petrHand = r2(I * (1 - USN) / (1 + NDS));
+  }
   const Eraw = sum * NDS / (1 + NDS), Fraw = (sum - Eraw) * USN;
   const E = r2(Eraw), F = r2(Fraw), Cn = r2(sum - Eraw - Fraw);
   const gostRest = r2(sum - Eraw - Fraw - H - I - J);                    // колонка «Гостюхин» в таблице = доля + оборотка (доп. расходы внутри)
@@ -540,7 +546,7 @@ function calc() {
   const C22 = r2(L + H + X + I + J);
   const C33 = r2(Cn - (L + H + I + J + obor));
   return { P, C14: L, C15: B, C17: X, C18: petrHand, C19: admHand, E14: L, E15: H, E16: 0, E17: X, E18: I, E19: J,
-           C22, C23: F, C24: r2(sum - E), C25: E, C26: Draw, C27, C33, C10: S, sum, nds: E, usn: F, gostRest, obor, low, ad, gostNeg: P > 0 && L <= 0 };
+           C22, C23: F, C24: r2(sum - E), C25: E, C26: Draw, C27, C33, C10: S, sum, nds: E, usn: F, gostRest, obor, low, ad, y27, gostNeg: P > 0 && L <= 0 };
 }
 function calcTgk() {
   // ТГК (08.09.2026): P — общая цена. Петрушенко 10 % от P (без надбавки), Микрюков — ввод (обычно 60 000),
@@ -572,6 +578,11 @@ function render() {
   const ad = !!c.ad;
   $('app').classList.toggle('ad', ad);
   const has = c.P > 0;
+  $('n-price').textContent = c.ad ? 'сумма на руки всем: из неё Петрушенко 10 %, остальное Гостюхину' : c.y27 ? 'сумма на руки всем, от неё считается цена договора; Петрушенко в 2027 году 10 % от цены договора' : 'сумма на руки всем: из неё Петрушенко 10 %, Брылин, остальное Гостюхину';
+  $('n-petr').textContent = c.y27 ? 'считается сам: чистыми, после его УСН и НДС' : 'считается сам: 10 % от цены, к перечислению + его УСН и НДС';
+  $('n-gost').textContent = c.ad ? 'считается сам: цена минус Петрушенко' : c.y27 ? 'считается сам: остаток после Петрушенко и Брылина' : 'считается сам: цена минус Петрушенко и Брылин';
+  $('n-sold').textContent = c.y27 ? 'Петрушенко получит 10 % от неё, остальное после налогов уйдёт в остаток' : 'разница целиком уйдёт в остаток, доли не изменятся';
+  $('n-rpetr').textContent = c.tgk ? '' : c.y27 ? '\u00a010 % от цены договора, налоги внутри' : '\u00a0на руки + УСН и НДС';
   const F = (x) => has ? fmt(x) : '—';
   $('p-contract').textContent = has ? fmt0(c.sum) : '—'; $('p-contract').className = 'val' + (has ? '' : ' empty');
   $('p-min').textContent = has ? fmt0(c.C27) : '—';
@@ -591,7 +602,7 @@ function render() {
   ] : [
     ['Гостюхин (Витя АК), остаток от цены', c.C14, ''],
     ...(ad ? [] : [['ИП Брылин (Макс АК): на руки ' + fmt(c.C15) + ', к перечислению ÷ 0,93', c.E15, '']]),
-    ['Петрушенко: ' + (rates.petr * 100).toLocaleString('ru-RU') + ' % от цены = ' + fmt(c.C18) + ', к перечислению + УСН и НДС', c.E18, 'petr'],
+    ['Петрушенко: ' + (rates.petr * 100).toLocaleString('ru-RU') + (c.y27 ? ' % от цены договора, налоги внутри; чистыми ' + fmt(c.C18) : ' % от цены = ' + fmt(c.C18) + ', к перечислению + УСН и НДС'), c.E18, 'petr'],
     ['Админ (Мельников): ' + ((ad ? AD_ADM : rates.adm) * 100).toLocaleString('ru-RU') + ' % от цены = ' + fmt(c.C19) + ', сверху, ÷ 0,93', c.E19, ad ? '' : 'adm'],
     ['Доп. расходы по безналу, сверху', c.C17, ''],
   ];
@@ -613,7 +624,7 @@ MONEY.forEach(id => {
   el.addEventListener('focus', () => { const v = parseNum(el.value); el.value = v ? String(v).replace('.', ',') : ''; el.select(); });
   el.addEventListener('blur', () => { if (el.value.trim() === '') { render(); return; } const v = parseNum(el.value); el.value = (id === 'sold' && v === 0) ? '' : v.toLocaleString('ru-RU', { maximumFractionDigits: 2 }); render(); });
 });
-['date', 'city'].forEach(id => $(id).addEventListener('input', () => { $(id).classList.remove('bad'); hideErr(); }));
+['date', 'city'].forEach(id => $(id).addEventListener('input', () => { $(id).classList.remove('bad'); hideErr(); if (id === 'date') render(); }));
 document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', render));
 $('grp').addEventListener('click', e => { const b = e.target.closest('button[data-g]'); if (!b || b.dataset.g === GROUP) return; GROUP = b.dataset.g; try { localStorage.setItem(GS, GROUP); } catch (x) {} lastSaved = null; applyGroup(); hideErr(); render(); if (API_URL && API_URL.indexOf('http') === 0) loadRefs(1); });
 
